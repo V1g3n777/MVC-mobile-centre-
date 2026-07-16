@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+
+<div class="container container-narrow">
+  <nav class="breadcrumb">
+    <a href="/">Home</a> / <%= product.categorySlug %> / <%= product.title %>
+  </nav>
+
+  <div class="detail-card">
+    <div class="detail-image">
+      <img src="<%= product.image %>" alt="<%= product.title %>">
+      <span class="tag"><%= product.brand %></span>
+    </div>
+
+    <div class="detail-info">
+      <h1><%= product.title %></h1>
+
+      <div class="detail-price-row">
+        <span class="price price-large"><%= product.price.toLocaleString() %> ֏</span>
+        <% if (product.inStock > 0) { %>
+          <span class="in-stock">In stock (<%= product.inStock %>)</span>
+        <% } else { %>
+          <span class="out-of-stock">Out of stock</span>
+        <% } %>
+      </div>
+
+      <div class="detail-meta">
+        <span>Rating: ★ <%= product.rating %></span>
+        <% if (product.isNew) { %><span class="tag tag-new">New</span><% } %>
+      </div>
+
+      <% if (product.params && product.params.length) { %>
+        <table class="specs-table">
+          <% product.params.forEach(function(param) { %>
+            <tr>
+              <td><%= param.title %></td>
+              <td><%= param.desc %></td>
+            </tr>
+          <% }); %>
+        </table>
+      <% } %>
+
+      <div class="detail-actions">
+        <% if (product.inStock > 0) { %>
+          <form action="/basket/add/<%= product.id %>" method="POST">
+            <button type="submit" class="btn btn-primary">Add to basket</button>
+          </form>
+        <% } else { %>
+          <button type="button" class="btn btn-primary" disabled>Unavailable</button>
+        <% } %>
+        <a href="/" class="btn">Back to shop</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

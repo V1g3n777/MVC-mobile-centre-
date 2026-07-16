@@ -1,0 +1,16 @@
+[
+    {
+        "id": "1",
+        "name": "Admin User",
+        "email": "admin@mobilecentre.am",
+        "password": "$2b$10$5IsiXoalBS03zdSlOs3b2.uL3f63s8yhPasrd/5u.We/7btFRG4i6",
+        "role": "admin"
+    },
+    {
+        "id": "1783970642262",
+        "name": "Vigen Avagyan",
+        "email": "avagyanvigen111@gmail.com",
+        "password": "$2b$10$cSPAIffbyP1XeJ67gUmN2ufEet8JydATGYhLlhHGTR2aHcJLs.kn.",
+        "role": "user"
+    }
+]

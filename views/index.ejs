@@ -1,0 +1,182 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <div class="layout">
+
+    <aside class="sidebar">
+      <form class="card filter-form" action="/" method="GET" id="filterForm">
+        <div class="card-header">
+          <h3>Filters</h3>
+          <a href="/" class="link-btn">Clear all</a>
+        </div>
+
+        <input type="hidden" name="search" id="filterSearch" value="<%= filters.search %>">
+
+        <div class="filter-section">
+          <p class="filter-label">Category</p>
+          <div class="filter-list">
+            <label class="filter-item <%= filters.category === 'all' ? 'active' : '' %>">
+              <input type="radio" name="category" value="all" <%= filters.category === 'all' ? 'checked' : '' %>>
+              All
+            </label>
+            <% uniqueCategories.forEach(function(cat) { %>
+              <label class="filter-item <%= filters.category === cat ? 'active' : '' %>">
+                <input type="radio" name="category" value="<%= cat %>" <%= filters.category === cat ? 'checked' : '' %>>
+                <%= cat.charAt(0).toUpperCase() + cat.slice(1) %>
+              </label>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <p class="filter-label">Brand</p>
+          <select name="brand" class="input">
+            <option value="all" <%= filters.brand === 'all' ? 'selected' : '' %>>All Brands</option>
+            <% categories.forEach(function(brand) { %>
+              <option value="<%= brand %>" <%= filters.brand === brand ? 'selected' : '' %>><%= brand %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <p class="filter-label">Price (֏)</p>
+          <div class="price-row">
+            <input type="number" name="minPrice" class="input" placeholder="Min" id="minPrice" value="<%= filters.minPrice %>">
+            <input type="number" name="maxPrice" class="input" placeholder="Max" id="maxPrice" value="<%= filters.maxPrice %>">
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <p class="filter-label">Availability</p>
+          <label class="checkbox-label">
+            <input type="checkbox" name="inStock" value="1" id="inStockFilter" <%= filters.inStock === '1' ? 'checked' : '' %>>
+            In stock only
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="isNew" value="1" id="isNewFilter" <%= filters.isNew === '1' ? 'checked' : '' %>>
+            New arrivals only
+          </label>
+        </div>
+
+        <div class="filter-section">
+          <p class="filter-label">Sort by</p>
+          <select name="sort" class="input" id="sortSelect">
+            <option value="default" <%= filters.sort === 'default' ? 'selected' : '' %>>Default</option>
+            <option value="asc" <%= filters.sort === 'asc' ? 'selected' : '' %>>Price: Low to High</option>
+            <option value="desc" <%= filters.sort === 'desc' ? 'selected' : '' %>>Price: High to Low</option>
+            <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>Highest rated</option>
+          </select>
+        </div>
+
+        <div class="filter-section">
+          <p class="filter-label">Min. Rating</p>
+          <div class="filter-list">
+            <label class="filter-item <%= filters.minRating === '' ? 'active' : '' %>">
+              <input type="radio" name="minRating" value="" <%= filters.minRating === '' ? 'checked' : '' %>> Any rating
+            </label>
+            <label class="filter-item <%= filters.minRating === '4.5' ? 'active' : '' %>">
+              <input type="radio" name="minRating" value="4.5" <%= filters.minRating === '4.5' ? 'checked' : '' %>> ★ 4.5 &amp; up
+            </label>
+            <label class="filter-item <%= filters.minRating === '4.0' ? 'active' : '' %>">
+              <input type="radio" name="minRating" value="4.0" <%= filters.minRating === '4.0' ? 'checked' : '' %>> ★ 4.0 &amp; up
+            </label>
+            <label class="filter-item <%= filters.minRating === '3.5' ? 'active' : '' %>">
+              <input type="radio" name="minRating" value="3.5" <%= filters.minRating === '3.5' ? 'checked' : '' %>> ★ 3.5 &amp; up
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Apply filters</button>
+      </form>
+    </aside>
+
+    <section class="catalog">
+      <div class="catalog-header">
+        <h1>All Products</h1>
+        <span class="count" id="productCount"><%= products.length %> items</span>
+      </div>
+
+      <% if (filters.category !== 'all' || filters.brand !== 'all' || filters.search || filters.minPrice || filters.maxPrice || filters.inStock || filters.isNew || filters.minRating) { %>
+        <div class="active-filters">
+          <span>Active filters:</span>
+          <% if (filters.search) { %><span class="filter-tag">Search: <%= filters.search %></span><% } %>
+          <% if (filters.category !== 'all') { %><span class="filter-tag"><%= filters.category %></span><% } %>
+          <% if (filters.brand !== 'all') { %><span class="filter-tag"><%= filters.brand %></span><% } %>
+          <% if (filters.inStock === '1') { %><span class="filter-tag">In stock</span><% } %>
+          <% if (filters.isNew === '1') { %><span class="filter-tag">New only</span><% } %>
+          <% if (filters.minRating) { %><span class="filter-tag">★ <%= filters.minRating %>+</span><% } %>
+        </div>
+      <% } %>
+
+      <% if (products.length === 0) { %>
+        <div class="empty-state">
+          <h3>No products found</h3>
+          <p>Try adjusting your filters or search term.</p>
+          <a href="/" class="btn btn-primary">Reset filters</a>
+        </div>
+      <% } else { %>
+        <div class="product-grid" id="productsGrid">
+          <% products.forEach(function(product) { %>
+            <article
+              class="product-card"
+              data-category="<%= product.categorySlug %>"
+              data-brand="<%= product.brand %>"
+              data-price="<%= product.price %>"
+              data-title="<%= product.title.toLowerCase() %>"
+              data-in-stock="<%= product.inStock > 0 ? '1' : '0' %>"
+              data-is-new="<%= product.isNew ? '1' : '0' %>"
+            >
+              <% if (product.isNew) { %>
+                <span class="tag tag-new">New</span>
+              <% } %>
+              <% if (product.inStock === 0) { %>
+                <span class="tag tag-out <%= product.isNew ? 'tag-offset' : '' %>">Out of stock</span>
+              <% } %>
+
+              <a href="/products/<%= product.slug %>" class="product-image">
+                <img src="<%= product.image %>" alt="<%= product.title %>" loading="lazy">
+              </a>
+
+              <div class="product-body">
+                <h2 class="product-title">
+                  <a href="/products/<%= product.slug %>"><%= product.title %></a>
+                </h2>
+
+                <div class="product-meta">
+                  <span><%= product.brand %></span>
+                  <span>★ <%= product.rating %></span>
+                  <% if (product.inStock > 0) { %>
+                    <span class="in-stock">In stock</span>
+                  <% } else { %>
+                    <span class="out-of-stock">Out of stock</span>
+                  <% } %>
+                </div>
+
+                <div class="product-footer">
+                  <span class="price"><%= product.price.toLocaleString() %> ֏</span>
+                  <% if (product.inStock > 0) { %>
+                    <form action="/basket/add/<%= product.id %>" method="POST">
+                      <button type="submit" class="btn btn-small">Add to basket</button>
+                    </form>
+                  <% } else { %>
+                    <button type="button" class="btn btn-small" disabled>Unavailable</button>
+                  <% } %>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <h3>No products match your quick filter</h3>
+          <p>Clear the search box or adjust filters above.</p>
+        </div>
+      <% } %>
+    </section>
+
+  </div>
+</div>
+
+<script src="/javascripts/filters.js"></script>
+
+<%- include('partials/footer') %>

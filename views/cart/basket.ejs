@@ -1,0 +1,126 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <h1 class="page-title">Your Basket</h1>
+
+  <% if (message) { %>
+    <div class="alert alert-success"><%= message %></div>
+  <% } %>
+
+  <% if (items.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">🛒</div>
+      <h3>Your basket is empty</h3>
+      <p>Add some products from the shop to get started.</p>
+      <a href="/" class="btn btn-primary">Continue shopping</a>
+    </div>
+  <% } else { %>
+    <div class="cart-layout">
+      <div class="cart-items">
+        <% items.forEach(function(item) { %>
+          <div class="cart-item">
+            <img src="<%= item.product.image %>" alt="<%= item.product.title %>">
+            <div class="cart-item-info">
+              <h3><a href="/products/<%= item.product.slug %>"><%= item.product.title %></a></h3>
+              <p class="cart-item-brand"><%= item.product.brand %></p>
+              <p class="cart-item-price"><%= item.product.price.toLocaleString() %> ֏ each</p>
+            </div>
+            <form
+              action="/basket/update/<%= item.product.id %>"
+              method="POST"
+              class="qty-form"
+              data-auto-submit
+            >
+              <label class="qty-label" for="qty-<%= item.product.id %>">Qty</label>
+              <div class="qty-control">
+                <button type="button" class="qty-btn qty-dec" aria-label="Decrease">−</button>
+                <input
+                  type="number"
+                  id="qty-<%= item.product.id %>"
+                  name="quantity"
+                  class="input qty-input"
+                  min="1"
+                  max="<%= item.product.inStock %>"
+                  value="<%= item.quantity %>"
+                >
+                <button type="button" class="qty-btn qty-inc" aria-label="Increase">+</button>
+              </div>
+            </form>
+            <div class="cart-item-total">
+              <span class="cart-subtotal-label">Subtotal</span>
+              <span class="cart-subtotal-value"><%= item.subtotal.toLocaleString() %> ֏</span>
+            </div>
+            <form action="/basket/remove/<%= item.product.id %>" method="POST">
+              <button type="submit" class="btn btn-icon-danger" title="Remove item">✕</button>
+            </form>
+          </div>
+        <% }); %>
+      </div>
+
+      <aside class="cart-summary card">
+        <h3>Order Summary</h3>
+        <div class="summary-row">
+          <span>Items</span>
+          <span><%= items.reduce(function(s, i) { return s + i.quantity; }, 0) %></span>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span><%= total.toLocaleString() %> ֏</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span class="text-green">Free</span>
+        </div>
+        <hr>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span><%= total.toLocaleString() %> ֏</span>
+        </div>
+        <a href="/" class="btn btn-block" style="margin-top:12px">Continue shopping</a>
+      </aside>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  (function () {
+    // Auto-submit qty forms with debounce
+    document.querySelectorAll('[data-auto-submit]').forEach(function (form) {
+      var input = form.querySelector('.qty-input');
+      var decBtn = form.querySelector('.qty-dec');
+      var incBtn = form.querySelector('.qty-inc');
+      var timer;
+
+      function scheduleSubmit() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { form.submit(); }, 600);
+      }
+
+      input.addEventListener('change', scheduleSubmit);
+      input.addEventListener('input', scheduleSubmit);
+
+      if (decBtn) {
+        decBtn.addEventListener('click', function () {
+          var val = parseInt(input.value, 10) || 1;
+          if (val > parseInt(input.min, 10)) {
+            input.value = val - 1;
+            scheduleSubmit();
+          }
+        });
+      }
+
+      if (incBtn) {
+        incBtn.addEventListener('click', function () {
+          var val = parseInt(input.value, 10) || 1;
+          var max = parseInt(input.max, 10);
+          if (val < max) {
+            input.value = val + 1;
+            scheduleSubmit();
+          }
+        });
+      }
+    });
+  })();
+</script>
+
+<%- include('../partials/footer') %>

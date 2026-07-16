@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">Mobile<span>Centre</span></a>
+
+    <form class="search-bar" action="/" method="GET">
+      <input
+        type="text"
+        name="search"
+        id="searchInput"
+        placeholder="Search products..."
+        autocomplete="off"
+        value="<%= typeof filters !== 'undefined' && filters.search ? filters.search : '' %>"
+      >
+    </form>
+
+    <nav class="nav">
+      <a href="/" class="nav-link <%= (typeof currentPath !== 'undefined' && currentPath === '/') ? 'active' : '' %>">Home</a>
+      <a href="/basket" class="nav-link <%= (typeof currentPath !== 'undefined' && currentPath === '/basket') ? 'active' : '' %>">
+        Basket
+        <% if (typeof cartCount !== 'undefined' && cartCount > 0) { %>
+          <span class="badge"><%= cartCount %></span>
+        <% } %>
+      </a>
+      <% if (typeof user !== 'undefined' && user) { %>
+        <div class="user-menu">
+          <span class="nav-link user-name"><%= user.name %></span>
+          <a href="/logout" class="nav-link">Logout</a>
+        </div>
+      <% } else { %>
+        <a href="/login" class="nav-link btn-login">Login</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+
+<main class="main">

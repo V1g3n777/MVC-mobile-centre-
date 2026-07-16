@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+
+<div class="container container-narrow">
+  <div class="error-page">
+    <h1><%= message %></h1>
+    <p>Something went wrong (status <%= error.status || 500 %>).</p>
+    <a href="/" class="btn btn-primary">Go home</a>
+    <% if (error.stack) { %>
+      <pre class="error-stack"><%= error.stack %></pre>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
